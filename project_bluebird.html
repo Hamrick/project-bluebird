@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CONFIDENTIAL // PROJECT BLUEBIRD BRIEFING</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Space+Grotesk:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background-color: #030712;
+            color: #f3f4f6;
+        }
+        
+        .mono-font {
+            font-family: 'Share Tech Mono', monospace;
+        }
+
+        /* Glow effects */
+        .neon-border-red {
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.4), inset 0 0 15px rgba(239, 68, 68, 0.2);
+        }
+        .neon-border-green {
+            box-shadow: 0 0 15px rgba(34, 197, 94, 0.4), inset 0 0 15px rgba(34, 197, 94, 0.2);
+        }
+        .neon-text-red {
+            text-shadow: 0 0 8px rgba(239, 68, 68, 0.6);
+        }
+        .neon-text-green {
+            text-shadow: 0 0 8px rgba(34, 197, 94, 0.6);
+        }
+
+        /* Scanline & Terminal CRT effect */
+        .crt-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 4px, 6px 100%;
+            z-index: 999;
+            pointer-events: none;
+            opacity: 0.4;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0b0f19;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #374151;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ef4444;
+        }
+
+        /* Glitch animations */
+        @keyframes glitch {
+            0% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(-2px, -2px); }
+            60% { transform: translate(2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+            100% { transform: translate(0); }
+        }
+        .glitch-hover:hover {
+            animation: glitch 0.3s linear infinite;
+        }
+    </style>
+</head>
+<body class="relative min-h-screen overflow-x-hidden selection:bg-red-500 selection:text-black">
+
+    <div class="crt-overlay"></div>
+
+    <!-- AUDIO NOTIFICATION & SOUND STATE CONTROL -->
+    <div class="fixed top-4 right-4 z-50 flex items-center space-x-2 bg-gray-900/90 border border-red-500/30 p-2 rounded-lg backdrop-blur-md">
+        <button id="soundToggleBtn" onclick="toggleMute()" class="text-xs tracking-wider font-mono px-3 py-1 bg-red-950/40 hover:bg-red-900/60 text-red-400 border border-red-500/50 rounded flex items-center gap-1 transition-all duration-300">
+            <i data-lucide="volume-2" id="soundIcon" class="w-4 h-4"></i>
+            <span id="soundText">SYNTH AUDIO: ON</span>
+        </button>
+    </div>
+
+    <!-- MAIN ROOT INTERFACE -->
+    <div class="max-w-7xl mx-auto px-4 py-8 relative z-10 flex flex-col min-h-screen">
+        
+        <!-- HEADER INTERCEPT BAR -->
+        <header class="border-b border-red-500/30 pb-4 mb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div>
+                <div class="flex items-center gap-2 text-red-500 mb-1 font-semibold tracking-widest mono-font text-sm">
+                    <span class="inline-block w-2.5 h-2.5 bg-red-500 rounded-full animate-ping"></span>
+                    SECURE INTERCEPT IN PROGRESS // LEVEL-5 CLEARANCE REQUIRED
+                </div>
+                <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight text-white uppercase mono-font">
+                    Project <span class="text-red-500 neon-text-red">Bluebird</span>
+                </h1>
+                <p class="text-xs text-gray-400 font-mono">ENCRYPTION PROTOCOL: AES-256-GCM | RECV: RX-2026-XDF</p>
+            </div>
+            <div class="bg-red-950/20 border border-red-500/30 p-3 rounded-lg text-right max-w-sm">
+                <p class="text-xs text-red-400 font-mono uppercase tracking-wider mb-1">TACTICAL INTEL AGENCY WARNING</p>
+                <p class="text-[10px] text-gray-400 leading-tight">
+                    Any duplication, dissemination, or exposure of these avian-drone intercept schemas violates Sub-Section 84-C. Keep terminal isolated.
+                </p>
+            </div>
+        </header>
+
+        <!-- MISSION HUB DECK LAYOUT -->
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 flex-grow">
+            
+            <!-- CONTROLLER / SIDEBAR TABS -->
+            <aside class="lg:col-span-1 space-y-4">
+                <div class="bg-gray-900/60 border border-gray-800 p-4 rounded-xl backdrop-blur-md">
+                    <h2 class="text-xs tracking-wider text-gray-500 font-bold uppercase mb-3">MISSION TELEMETRY INDEX</h2>
+                    
+                    <nav class="space-y-2" id="navContainer">
+                        <button onclick="switchTab('overview', this)" class="tab-btn w-full flex items-center justify-between p-3 rounded-lg bg-red-950/30 text-red-400 border border-red-500/40 text-left transition-all font-semibold hover:border-red-400">
+                            <span class="flex items-center gap-2">
+                                <i data-lucide="terminal" class="w-4 h-4"></i>
+                                <span class="mono-font text-sm uppercase">1. Cyber Manifesto</span>
+                            </span>
+                            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                        </button>
+
+                        <button onclick="switchTab('timeline', this)" class="tab-btn w-full flex items-center justify-between p-3 rounded-lg bg-gray-900/40 text-gray-400 border border-gray-800 text-left transition-all font-semibold hover:bg-gray-800 hover:text-white">
+                            <span class="flex items-center gap-2">
+                                <i data-lucide="calendar" class="w-4 h-4"></i>
+                                <span class="mono-font text-sm uppercase">2. Decrypt Timeline</span>
+                            </span>
+                            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                        </button>
+
+                        <button onclick="switchTab('blueprint', this)" class="tab-btn w-full flex items-center justify-between p-3 rounded-lg bg-gray-900/40 text-gray-400 border border-gray-800 text-left transition-all font-semibold hover:bg-gray-800 hover:text-white">
+                            <span class="flex items-center gap-2">
+                                <i data-lucide="activity" class="w-4 h-4"></i>
+                                <span class="mono-font text-sm uppercase">3. Drone Specs</span>
+                            </span>
+                            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                        </button>
+
+                        <button onclick="switchTab('radar', this)" class="tab-btn w-full flex items-center justify-between p-3 rounded-lg bg-gray-900/40 text-gray-400 border border-gray-800 text-left transition-all font-semibold hover:bg-gray-800 hover:text-white">
+                            <span class="flex items-center gap-2">
+                                <i data-lucide="radar" class="w-4 h-4"></i>
+                                <span class="mono-font text-sm uppercase">4. Active Sweeper</span>
+                            </span>
+                            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                        </button>
+
+                        <button onclick="switchTab('reveal', this)" class="tab-btn w-full flex items-center justify-between p-3 rounded-lg bg-gray-900/40 text-gray-400 border border-gray-800 text-left transition-all font-semibold hover:bg-gray-800 hover:text-white relative overflow-hidden">
+                            <span class="flex items-center gap-2 relative z-10">
+                                <i data-lucide="shield-alert" class="w-4 h-4 text-amber-500 animate-pulse"></i>
+                                <span class="mono-font text-sm uppercase text-amber-400">5. Bypass Core</span>
+                            </span>
+                            <i data-lucide="lock" class="w-4 h-4 text-amber-500" id="revealLockIcon"></i>
+                            <div class="absolute inset-0 bg-gradient-to-r from-amber-500/10 to-transparent opacity-0 hover:opacity-100 transition-opacity"></div>
+                        </button>
+                    </nav>
+                </div>
+
+                <!-- TINFOIL DECK METRICS -->
+                <div class="bg-gray-900/60 border border-gray-800 p-4 rounded-xl space-y-3 backdrop-blur-md hidden lg:block">
+                    <h3 class="text-xs text-gray-400 font-bold tracking-wider mono-font">ENVIRONMENT FEED</h3>
+                    <div class="space-y-2 text-xs font-mono text-gray-500">
+                        <div class="flex justify-between border-b border-gray-800/60 pb-1">
+                            <span>GRID FREQUENCY</span>
+                            <span class="text-red-500">60.03 Hz</span>
+                        </div>
+                        <div class="flex justify-between border-b border-gray-800/60 pb-1">
+                            <span>SATELLITE INTERCEPT</span>
+                            <span class="text-green-500">CONNECTED</span>
+                        </div>
+                        <div class="flex justify-between border-b border-gray-800/60 pb-1">
+                            <span>SKYNET COVERAGE</span>
+                            <span class="text-red-500">99.8%</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>TRUE INDUCTION DETECT</span>
+                            <span class="text-yellow-500">ACTIVE</span>
+                        </div>
+                    </div>
+                    <div class="p-2.5 bg-yellow-950/20 border border-yellow-500/30 rounded text-[11px] text-yellow-400 leading-normal">
+                        <strong>PRO-TIP:</strong> Walk your family through each step consecutively. Complete the blueprint diagnostics and active radar sweep before initiating the terminal security bypass!
+                    </div>
+                </div>
+            </aside>
+
+            <!-- MAIN WORKSPACE CORE (Dynamic Content Screens) -->
+            <main class="lg:col-span-3 flex flex-col justify-between">
+
+                <!-- SCREEN: 1. OVERVIEW / CYBER MANIFESTO -->
+                <div id="tabContent-overview" class="tab-pane active-pane space-y-6">
+                    <div class="bg-gray-900/50 border border-red-500/30 p-6 rounded-2xl neon-border-red relative overflow-hidden backdrop-blur-md">
+                        <div class="absolute top-0 right-0 p-4 font-mono text-xs text-red-500/40">SECURE FILE #911A</div>
+                        
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="p-3 bg-red-950/30 text-red-500 rounded-lg border border-red-500/30">
+                                <i data-lucide="shield-alert" class="w-8 h-8"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xl md:text-2xl font-bold mono-font uppercase tracking-wide">The Feathered Deception</h3>
+                                <p class="text-xs text-gray-400">Classified Dossier: System Replacement Operations (1959-Present)</p>
+                            </div>
+                        </div>
+
+                        <div class="prose prose-invert max-w-none space-y-4 text-gray-300 leading-relaxed text-sm md:text-base">
+                            <p class="font-semibold text-white">
+                                For centuries, humanity looked to the skies and saw elegant beasts of feathers and bone. Today, we look up and face a surveillance network of unimaginable complexity. 
+                            </p>
+                            
+                            <div class="p-4 bg-red-950/20 border-l-4 border-red-500 rounded-r-lg my-4 space-y-2">
+                                <p class="text-xs font-mono text-red-400 tracking-wider">⚠️ RECENT TELEMETRY VERDICT:</p>
+                                <p class="text-sm italic">
+                                    "Every pigeon, every sparrow, every majestic eagle swooping through our mountain passes is not a marvel of biological evolution. They are synthetic military assets. They do not eat. They do not sleep. They monitor."
+                                </p>
+                            </div>
+
+                            <p>
+                                In 1959, the United States government authorized a silent, systemic biological purge. The objective? Eliminate the true feathered birds of North America and seamlessly deploy fully automated state surveillance replicas. These replicas—commonly categorized as <strong class="text-red-400">"Avian Simulation Assets"</strong>—utilize active power lines to recharge, capture deep tracking biometric video feeds, and gather high-fidelity spatial scans of the civilian populace.
+                            </p>
+
+                            <p>
+                                In this briefing, we will dismantle the propaganda. We will examine the timeline of replacement, look at the internal mechanical blueprints of standard Class-III drone variants (pigeons), map active drone telemetry systems across populated zones, and finally decrypt the true core objective of Project Bluebird.
+                            </p>
+                        </div>
+
+                        <div class="mt-8 pt-4 border-t border-gray-800 flex justify-between items-center flex-wrap gap-4">
+                            <span class="text-xs font-mono text-gray-500">AUTHOR: ARCHIVIST "ALPHA"</span>
+                            <button onclick="switchTab('timeline', document.querySelectorAll('.tab-btn')[1])" class="px-5 py-2 bg-red-500 hover:bg-red-600 text-black font-semibold rounded-lg shadow-lg hover:shadow-red-500/20 transition-all font-mono text-xs uppercase flex items-center gap-2">
+                                Proceed to Phase 2: Timeline Logs
+                                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SCREEN: 2. DECRYPT TIMELINE -->
+                <div id="tabContent-timeline" class="tab-pane hidden space-y-6">
+                    <div class="bg-gray-900/50 border border-gray-800 p-6 rounded-2xl relative backdrop-blur-md">
+                        <div class="flex justify-between items-center mb-6">
+                            <div>
+                                <h3 class="text-xl font-bold font-mono text-white uppercase">REPLACEMENT DECADE INDEX</h3>
+                                <p class="text-xs text-gray-400">Decryption status: Dynamic Overrides Activated</p>
+                            </div>
+                            <span class="px-3 py-1 bg-red-950/40 text-red-400 border border-red-500/30 rounded text-xs font-mono">STATUS: CLASSIFIED</span>
+                        </div>
+
+                        <!-- TIMELINE TRACK -->
+                        <div class="space-y-6 relative before:absolute before:inset-0 before:left-4 md:before:left-1/2 before:w-0.5 before:bg-gray-800">
+                            
+                            <!-- 1959 -->
+                            <div class="relative flex flex-col md:flex-row items-start md:items-center justify-between gap-6 md:gap-12">
+                                <div class="absolute left-4 md:left-1/2 w-4 h-4 bg-red-500 rounded-full -translate-x-[7px] border-4 border-gray-900 shadow-md"></div>
+                                <div class="w-full md:w-1/2 md:text-right pl-10 md:pl-0 md:pr-8">
+                                    <span class="px-2 py-0.5 bg-red-950 text-red-400 font-mono text-xs rounded border border-red-500/30">1959</span>
+                                    <h4 class="text-md font-bold mt-1 text-white">THE EXCLUSION DECREE</h4>
+                                    <p class="text-xs text-gray-400 mt-1">
+                                        The National Security Council issues directive "AVIAN-PURGE-59". Specialized biological agents are secretly formulated for targeted wild dissemination.
+                                    </p>
+                                </div>
+                                <div class="w-full md:w-1/2 hidden md:block"></div>
+                            </div>
+
+                            <!-- 1963 -->
+                            <div class="relative flex flex-col md:flex-row items-start md:items-center justify-between gap-6 md:gap-12">
+                                <div class="absolute left-4 md:left-1/2 w-4 h-4 bg-red-500 rounded-full -translate-x-[7px] border-4 border-gray-900 shadow-md"></div>
+                                <div class="w-full md:w-1/2 hidden md:block"></div>
+                                <div class="w-full md:w-1/2 pl-10 md:pl-8">
+                                    <span class="px-2 py-0.5 bg-red-950 text-red-400 font-mono text-xs rounded border border-red-500/30">1963</span>
+                                    <h4 class="text-md font-bold mt-1 text-white">B-52 CLOUD-BURST TRAILS</h4>
+                                    <p class="text-xs text-gray-400 mt-1">
+                                        Specially modified B-52 bombers run secret flight patterns spraying targeted virus strains. Over 10 million native North American pigeons vanish within months.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- 1971 -->
+                            <div class="relative flex flex-col md:flex-row items-start md:items-center justify-between gap-6 md:gap-12">
+                                <div class="absolute left-4 md:left-1/2 w-4 h-4 bg-red-500 rounded-full -translate-x-[7px] border-4 border-gray-900 shadow-md"></div>
+                                <div class="w-full md:w-1/2 md:text-right pl-10 md:pl-0 md:pr-8">
+                                    <span class="px-2 py-0.5 bg-red-950 text-red-400 font-mono text-xs rounded border border-red-500/30">1971</span>
+                                    <h4 class="text-md font-bold mt-1 text-white">CLASS-I SYNTH DEPLOYMENT</h4>
+                                    <p class="text-xs text-gray-400 mt-1">
+                                        The first batch of "Pigeon Mock Assets" are successfully manufactured. These initial prototypes rely on massive vacuum tubes and have extremely short operational lifespans.
+                                    </p>
+                                </div>
+                                <div class="w-full md:w-1/2 hidden md:block"></div>
+                            </div>
+
+                            <!-- 1991 -->
+                            <div class="relative flex flex-col md:flex-row items-start md:items-center justify-between gap-6 md:gap-12">
+                                <div class="absolute left-4 md:left-1/2 w-4 h-4 bg-red-500 rounded-full -translate-x-[7px] border-4 border-gray-900 shadow-md"></div>
+                                <div class="w-full md:w-1/2 hidden md:block"></div>
+                                <div class="w-full md:w-1/2 pl-10 md:pl-8">
+                                    <span class="px-2 py-0.5 bg-red-950 text-red-400 font-mono text-xs rounded border border-red-500/30">1991</span>
+                                    <h4 class="text-md font-bold mt-1 text-white">POWER LINE INDUCTION INTEGRATION</h4>
+                                    <p class="text-xs text-gray-400 mt-1">
+                                        Rechargeable technology undergoes major upgrades. Micro-induction feet pads are standard-fitted, enabling continuous electrical siphonage from utility lines.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- 2001 -->
+                            <div class="relative flex flex-col md:flex-row items-start md:items-center justify-between gap-6 md:gap-12">
+                                <div class="absolute left-4 md:left-1/2 w-4 h-4 bg-red-500 rounded-full -translate-x-[7px] border-4 border-gray-900 shadow-md"></div>
+                                <div class="w-full md:w-1/2 md:text-right pl-10 md:pl-0 md:pr-8">
+                                    <span class="px-2 py-0.5 bg-red-950 text-red-400 font-mono text-xs rounded border border-red-500/30">2001</span>
+                                    <h4 class="text-md font-bold mt-1 text-white">TOTAL LAND-COVERAGE LOCK</h4>
+                                    <p class="text-xs text-gray-400 mt-1">
+                                        The final organic populations of pigeons, sparrows, and gulls on US soil are certified as eliminated. 100% complete surveillance-drone replacement achieved.
+                                    </p>
+                                </div>
+                                <div class="w-full md:w-1/2 hidden md:block"></div>
+                            </div>
+
+                        </div>
+
+                        <!-- REDACTED DYNAMIC OVERRIDE CARD -->
+                        <div class="mt-8 p-4 bg-gray-950/80 border border-red-500/30 rounded-xl">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-mono text-red-500 tracking-wider">🔒 RECOVERY FILE DEC-404</span>
+                                <span class="text-[10px] text-gray-500 font-mono">HOVER/TAP TO DECRYPT DEEP INTEL</span>
+                            </div>
+                            <div class="p-3 bg-black/90 rounded text-sm text-gray-400 font-mono leading-relaxed transition-all cursor-pointer relative group overflow-hidden">
+                                <div class="absolute inset-0 bg-red-500/5 backdrop-blur-sm flex items-center justify-center opacity-100 group-hover:opacity-0 transition-opacity duration-300 pointer-events-none">
+                                    <span class="bg-red-950/90 text-red-500 px-3 py-1 rounded text-xs border border-red-500/40 font-mono tracking-wider">DECRYPT RAW AUDIO LOG</span>
+                                </div>
+                                <p class="line-clamp-4 select-none blur-sm group-hover:blur-none transition-all duration-300">
+                                    [LOG TRANSCRIPT-991A] "The test in Memphis was fully successful. The target birds displayed no erratic biological issues before expiration. The mock drone assets are already blending into local telephone wires, drawing minimal amp draw. Public awareness sits at zero percent." — Chief Engineering Lead, Bluebird Task Force.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="mt-8 pt-4 border-t border-gray-800 flex justify-end">
+                            <button onclick="switchTab('blueprint', document.querySelectorAll('.tab-btn')[2])" class="px-5 py-2 bg-red-500 hover:bg-red-600 text-black font-semibold rounded-lg shadow-lg hover:shadow-red-500/20 transition-all font-mono text-xs uppercase flex items-center gap-2">
+                                See Drone Blueprints
+                                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SCREEN: 3. DRONE SPECIFICATIONS (INTERACTIVE BLUEPRINT) -->
+                <div id="tabContent-blueprint" class="tab-pane hidden space-y-6">
+                    <div class="bg-gray-900/50 border border-gray-800 p-6 rounded-2xl relative backdrop-blur-md">
+                        <div class="mb-4">
+                            <h3 class="text-xl font-bold font-mono text-white uppercase flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 bg-green-500 rounded-full"></span>
+                                AV_PIGEON_X19 INTERCEPT INTERACTIVE SCHEMATIC
+                            </h3>
+                            <p class="text-xs text-gray-400">Interact with the nodes on the blueprint to diagnostic structural hardware features.</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                            
+                            <!-- INTERACTIVE SVG BLUEPRINT CONTAINER -->
+                            <div class="md:col-span-7 bg-black/40 border border-gray-800 rounded-xl p-4 flex justify-center items-center relative min-h-[350px]">
+                                <div class="absolute top-2 left-2 text-[10px] font-mono text-gray-500">X-RAY DIAGNOSTICS: COMPLETED</div>
+                                <div class="absolute bottom-2 right-2 text-[10px] font-mono text-gray-500">SCALE: 1:1 RATIO PROTO</div>
+
+                                <!-- SVG VECTOR GEOMETRIC AV_PIGEON -->
+                                <svg id="avianSvg" viewBox="0 0 400 300" class="w-full max-w-[340px] h-auto text-red-500 stroke-current stroke-1 fill-none">
+                                    <!-- Wing Outline -->
+                                    <path d="M120 180 C 150 120, 260 110, 320 150 C 340 165, 330 190, 260 210 C 180 230, 140 210, 120 180 Z" class="stroke-red-500/30 fill-red-500/5" />
+                                    <!-- Body Outline -->
+                                    <path d="M100 130 C 130 90, 220 100, 250 140 C 270 110, 310 90, 330 110 C 350 130, 360 170, 330 200 C 290 240, 160 260, 100 210 C 70 185, 70 155, 100 130 Z" class="stroke-red-500/60" />
+                                    <!-- Tail feathers -->
+                                    <path d="M100 210 L 40 230 L 50 190 L 100 210" class="stroke-red-500/40" />
+                                    <!-- Head & Beak -->
+                                    <circle cx="330" cy="110" r="25" class="stroke-red-500/50" />
+                                    <path d="M350 105 L 380 115 L 350 122 Z" class="stroke-red-500" />
+                                    
+                                    <!-- Legs -->
+                                    <line x1="180" y1="240" x2="170" y2="280" class="stroke-red-500/50" />
+                                    <line x1="220" y1="240" x2="230" y2="280" class="stroke-red-500/50" />
+                                    <!-- Feet on wire -->
+                                    <line x1="140" y1="280" x2="260" y2="280" class="stroke-yellow-500/70 stroke-2" />
+
+                                    <!-- INTERACTIVE HOTSPOT NODES -->
+                                    <!-- Head Hotspot (Eye Camera) -->
+                                    <g class="cursor-pointer group" onclick="loadSpec('camera')">
+                                        <circle cx="335" cy="105" r="9" class="fill-red-500/20 stroke-red-500 animate-pulse stroke-2" />
+                                        <circle cx="335" cy="105" r="4" class="fill-red-500" />
+                                    </g>
+
+                                    <!-- Chest Hotspot (Micro-processor & Battery) -->
+                                    <g class="cursor-pointer group" onclick="loadSpec('processor')">
+                                        <circle cx="230" cy="160" r="11" class="fill-red-500/20 stroke-red-500 animate-pulse stroke-2" />
+                                        <rect x="224" y="154" width="12" height="12" class="fill-red-500" />
+                                    </g>
+
+                                    <!-- Throat Hotspot (Audio Emitter) -->
+                                    <g class="cursor-pointer group" onclick="loadSpec('audio')">
+                                        <circle cx="310" cy="135" r="8" class="fill-red-500/20 stroke-red-500 animate-pulse stroke-2" />
+                                        <path d="M307 132 L313 138" class="stroke-red-500 stroke-2" />
+                                    </g>
+
+                                    <!-- Feet Hotspot (Induction Pad) -->
+                                    <g class="cursor-pointer group" onclick="loadSpec('induction')">
+                                        <circle cx="200" cy="275" r="10" class="fill-yellow-500/20 stroke-yellow-500 animate-pulse stroke-2" />
+                                        <circle cx="200" cy="275" r="4" class="fill-yellow-500" />
+                                    </g>
+                                </svg>
+                            </div>
+
+                            <!-- INTERACTIVE INFO CARD -->
+                            <div class="md:col-span-5 space-y-4">
+                                <div class="bg-gray-950 p-4 rounded-xl border border-red-500/30 flex flex-col justify-between min-h-[300px]">
+                                    <div>
+                                        <span class="text-[10px] font-mono bg-red-950 text-red-400 px-2 py-0.5 rounded border border-red-500/30 uppercase tracking-widest mb-2 inline-block">
+                                            Telemetry Diagnosis
+                                        </span>
+                                        <h4 id="specTitle" class="text-lg font-bold font-mono text-white tracking-tight uppercase">
+                                            SELECT A COMPONENT
+                                        </h4>
+                                        <p id="specDesc" class="text-sm text-gray-400 mt-2 leading-relaxed">
+                                            Tap any of the glowing target nodes on the x-ray drone blueprint directly to retrieve telemetry diagnostic parameters, battery levels, and sensory profiles.
+                                        </p>
+                                    </div>
+
+                                    <div class="mt-4 pt-4 border-t border-gray-800/80 space-y-2">
+                                        <div class="flex justify-between text-xs font-mono">
+                                            <span class="text-gray-500">SYSTEM STABILITY</span>
+                                            <span id="specStatus" class="text-gray-400">UNKNOWN</span>
+                                        </div>
+                                        <div class="flex justify-between text-xs font-mono">
+                                            <span class="text-gray-500">OPERATIONAL BAND</span>
+                                            <span id="specBand" class="text-gray-400">N/A</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="mt-8 pt-4 border-t border-gray-800 flex justify-end">
+                            <button onclick="switchTab('radar', document.querySelectorAll('.tab-btn')[3])" class="px-5 py-2 bg-red-500 hover:bg-red-600 text-black font-semibold rounded-lg shadow-lg hover:shadow-red-500/20 transition-all font-mono text-xs uppercase flex items-center gap-2">
+                                Access Live Radar Sweep
+                                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SCREEN: 4. ACTIVE SWEEPER RADAR -->
+                <div id="tabContent-radar" class="tab-pane hidden space-y-6">
+                    <div class="bg-gray-900/50 border border-gray-800 p-6 rounded-2xl relative backdrop-blur-md">
+                        <div class="flex flex-col md:flex-row justify-between md:items-center gap-4 mb-4">
+                            <div>
+                                <h3 class="text-xl font-bold font-mono text-white uppercase flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 bg-red-500 rounded-full animate-ping"></span>
+                                    LIVE FIELD RECONNAISSANCE SWEEPER
+                                </h3>
+                                <p class="text-xs text-gray-400">Simulating live local avian tracking sweeps. Click any target block on the sector grid map.</p>
+                            </div>
+                            <button onclick="pingSector()" class="px-4 py-1.5 bg-red-950/40 text-red-400 border border-red-500/50 rounded font-mono text-xs tracking-wider uppercase hover:bg-red-900/60 transition-all">
+                                Force Sweeper Ping
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            
+                            <!-- THE RADAR SCREEN -->
+                            <div class="md:col-span-2 bg-black rounded-xl border border-red-500/20 relative p-4 overflow-hidden flex flex-col justify-center items-center">
+                                <canvas id="radarCanvas" width="320" height="320" class="max-w-full h-auto bg-gray-950 rounded-full border border-red-500/30"></canvas>
+                                <div class="absolute bottom-2 left-4 text-[9px] font-mono text-red-500/60">SECTOR_AZIMUTH: 312°</div>
+                                <div class="absolute bottom-2 right-4 text-[9px] font-mono text-green-500/60" id="sweepStatusText">SWEEP STATE: ACTIVE</div>
+                            </div>
+
+                            <!-- LIVE FEED TELEMETRY STREAM -->
+                            <div class="space-y-4">
+                                <div class="bg-gray-950 p-4 rounded-xl border border-gray-800 flex flex-col justify-between h-full">
+                                    <div>
+                                        <h4 class="text-sm font-bold font-mono text-white mb-2 uppercase border-b border-gray-800 pb-2">Target Stream</h4>
+                                        <div id="radarTargetInfo" class="space-y-3">
+                                            <p class="text-xs text-gray-500 leading-relaxed font-mono">
+                                                Sweep diagnostic is scanning coordinates. Hover or press ping to refresh.
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <div class="space-y-2 mt-4 pt-4 border-t border-gray-800">
+                                        <p class="text-[10px] font-mono text-gray-500 uppercase">TELEMETRY PARAMS:</p>
+                                        <div class="bg-black/80 p-2 rounded border border-gray-800 font-mono text-[11px] text-red-400 space-y-1">
+                                            <div>ALTITUDE: <span id="radarAlt" class="text-white">SCANNING</span></div>
+                                            <div>LATENCY: <span id="radarLat" class="text-white">SCANNING</span></div>
+                                            <div>FREQ: <span id="radarFreq" class="text-white">SCANNING</span></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="mt-8 pt-4 border-t border-gray-800 flex justify-end">
+                            <button onclick="switchTab('reveal', document.querySelectorAll('.tab-btn')[4])" class="px-5 py-2 bg-amber-500 hover:bg-amber-600 text-black font-semibold rounded-lg shadow-lg hover:shadow-amber-500/20 transition-all font-mono text-xs uppercase flex items-center gap-2">
+                                Bypass Security Clearance Core
+                                <i data-lucide="lock" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SCREEN: 5. FINAL REVEAL (SECURE GATEWAY / BYPASS CORE) -->
+                <div id="tabContent-reveal" class="tab-pane hidden space-y-6">
+                    
+                    <!-- THE LOCKED SYSTEM GATEWAY (Shown first) -->
+                    <div id="securityGate" class="bg-gray-900/50 border-2 border-amber-500/40 p-8 rounded-2xl relative overflow-hidden backdrop-blur-md space-y-6 flex flex-col items-center justify-center text-center py-16">
+                        <div class="absolute top-0 left-0 w-full h-1 bg-amber-500 animate-pulse"></div>
+                        
+                        <div class="p-4 bg-amber-950/20 border-2 border-amber-500/50 text-amber-500 rounded-full animate-bounce mb-2">
+                            <i data-lucide="shield-alert" class="w-12 h-12"></i>
+                        </div>
+
+                        <div class="max-w-md space-y-2">
+                            <h3 class="text-2xl font-bold font-mono text-white uppercase tracking-wider">GATEWAY PROTOCOL SHIELDED</h3>
+                            <p class="text-sm text-gray-400">
+                                You are attempting to access the highest tier encrypted node of the Bluebird project archives. The complete architectural intention will be decrypted.
+                            </p>
+                        </div>
+
+                        <!-- BYPASS ACTION -->
+                        <div class="w-full max-w-sm space-y-4 pt-4">
+                            <div class="text-xs font-mono text-amber-500 flex justify-between px-1">
+                                <span>SYSTEM ATTEMPTS: UNLIMITED</span>
+                                <span>CIPHER: COMPROMISED</span>
+                            </div>
+                            
+                            <button onclick="triggerDecryptionSequence()" class="w-full py-4 bg-amber-500 hover:bg-amber-600 text-black font-mono font-bold tracking-widest text-sm rounded-lg border border-amber-400/40 transition-all shadow-lg shadow-amber-500/25 flex items-center justify-center gap-3">
+                                <i data-lucide="unlock" class="w-5 h-5"></i>
+                                INITIATE SYSTEM OVERRIDE
+                            </button>
+                            
+                            <p class="text-[10px] text-gray-500 font-mono italic">
+                                Note: Initiating override will shut down the secure intercept frame to render true narrative core information.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- REVEAL SCREEN (Initially Hidden, animated in) -->
+                    <div id="trueReveal" class="hidden space-y-6">
+                        <div class="bg-emerald-950/20 border border-emerald-500/30 p-6 rounded-2xl relative overflow-hidden backdrop-blur-md">
+                            
+                            <!-- THE TRUTH ACCORDION HEADER -->
+                            <div class="flex items-center gap-4 mb-6 border-b border-emerald-500/20 pb-4">
+                                <div class="p-3 bg-emerald-500 text-black rounded-xl">
+                                    <i data-lucide="sparkles" class="w-8 h-8"></i>
+                                </div>
+                                <div>
+                                    <span class="text-xs font-mono text-emerald-400 tracking-wider font-semibold uppercase">DECRYPTION SUCCESSFUL • THE MIRROR UNVEILED</span>
+                                    <h3 class="text-2xl md:text-3xl font-extrabold text-white tracking-tight">THE CHRONICLE OF AN ABSURDITY</h3>
+                                </div>
+                            </div>
+
+                            <div class="prose prose-invert max-w-none space-y-6 text-gray-300 text-sm md:text-base leading-relaxed">
+                                <div class="p-5 bg-emerald-950/40 border-l-4 border-emerald-500 rounded-r-xl space-y-2 mb-6">
+                                    <h4 class="font-bold text-white text-lg">Wait... Birds Actually Are Real?</h4>
+                                    <p class="text-sm text-emerald-400">
+                                        Yes. Birds are completely, biologically real. What you have just experienced is the legendary "Birds Aren't Real" satirical movement.
+                                    </p>
+                                </div>
+
+                                <p>
+                                    Created in 2017 by college student <strong class="text-white">Peter McIndoe</strong> in Memphis, Tennessee, "Birds Aren't Real" is one of the most brilliant and successful satirical performance art pieces in modern history. 
+                                </p>
+
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 my-6">
+                                    <div class="bg-gray-950/80 p-4 rounded-xl border border-emerald-500/20">
+                                        <div class="text-emerald-400 font-mono text-xs uppercase mb-1">The Goal</div>
+                                        <p class="text-xs text-gray-400">To fight misinformation, fake news, and radical internet conspiracy theories by creating an equally ridiculous parody movement.</p>
+                                    </div>
+                                    <div class="bg-gray-950/80 p-4 rounded-xl border border-emerald-500/20">
+                                        <div class="text-emerald-400 font-mono text-xs uppercase mb-1">The Mirror</div>
+                                        <p class="text-xs text-gray-400">Holding up a mirror to extreme post-truth internet bubbles—showing how easily anyone can construct convincing narratives with simple graphic design.</p>
+                                    </div>
+                                    <div class="bg-gray-950/80 p-4 rounded-xl border border-emerald-500/20">
+                                        <div class="text-emerald-400 font-mono text-xs uppercase mb-1">The Community</div>
+                                        <p class="text-xs text-gray-400">A release valve for Gen Z and internet users to collectively laugh at the absurdity of the current digital information landscape.</p>
+                                    </div>
+                                </div>
+
+                                <h4 class="text-white font-mono text-lg uppercase border-b border-gray-800 pb-2">How It Became Global</h4>
+                                <p>
+                                    For years, Peter and his close friends maintained the joke with total commitment. They organized real rallies with placards, stood in front of public buildings chanting, and sold merchandise to fund the "campaign." Millions of people online became part of the joke—all while the global media frantically questioned whether they actually believed it.
+                                </p>
+
+                                <p>
+                                    In late 2021, Peter McIndoe officially broke character in a New York Times interview, stating that the movement was a psychological experiment highlighting how easily absurd arguments can spread when bolstered by tribalism and social media feeds.
+                                </p>
+
+                                <div class="bg-gray-950/60 p-5 rounded-xl border border-gray-800 space-y-4">
+                                    <h5 class="text-sm font-mono text-emerald-400 uppercase tracking-widest">🎉 HAPPY CONSPIRACY NIGHT!</h5>
+                                    <p class="text-xs text-gray-400 leading-normal">
+                                        Congratulations! You made it all the way to the end of the briefing file. This entire presentation was built for your family's tinfoil hat theory night to let you play the absolute role of an avian spy-tech fanatic, before hitting them with the ultimate reveal.
+                                    </p>
+                                    <div class="flex flex-wrap gap-2 pt-2">
+                                        <button onclick="resetBriefing()" class="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-black font-semibold font-mono text-xs rounded transition-all">
+                                            RESTART SYSTEM BRIEFING
+                                        </button>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+
+            </main>
+
+        </div>
+
+        <!-- FOOTER STATUS CONSOLE -->
+        <footer class="mt-12 pt-4 border-t border-gray-900 flex flex-col md:flex-row justify-between items-center text-xs text-gray-600 gap-4">
+            <p>© 2026 PROJECT BLUEBIRD BRIEFING DIVISION. PARODY MATERIAL LICENSED UNDER ABSURDIST ARTS.</p>
+            <div class="flex gap-4">
+                <a href="#" onclick="switchTab('overview', document.querySelector('.tab-btn'))" class="hover:text-red-500 transition-all font-mono">REBOOT CORE</a>
+                <span>|</span>
+                <span class="font-mono text-green-700">STATUS CODE: 200 OK</span>
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- SCRIPT FOR NAVIGATION, BLUEPRINT INTERACTIONS, SOUNDS AND MAP -->
+    <script>
+        // INIT LUCIDE
+        lucide.createIcons();
+
+        // AUDIO GENERATION USING WEB AUDIO API (NO EXTERNAL ASSETS NEEDED)
+        let isMuted = false;
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function playSynthSound(freq, type, duration, volume = 0.15) {
+            if (isMuted) return;
+            try {
+                initAudio();
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                const osc = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                
+                osc.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                
+                osc.type = type || 'sine';
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                
+                gainNode.gain.setValueAtTime(volume, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+                
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {
+                console.log("Audio not allowed by user interaction yet.");
+            }
+        }
+
+        // NAVIGATION TABS CONTROL
+        function switchTab(tabId, btnElement) {
+            // Play tab click sound
+            playSynthSound(440, 'triangle', 0.15);
+
+            // Hide all tab panes
+            const panes = document.querySelectorAll('.tab-pane');
+            panes.forEach(p => p.classList.add('hidden'));
+
+            // Show target pane
+            const targetPane = document.getElementById(`tabContent-${tabId}`);
+            if (targetPane) {
+                targetPane.classList.remove('hidden');
+            }
+
+            // Remove active classes from navigation buttons
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(b => {
+                b.className = "tab-btn w-full flex items-center justify-between p-3 rounded-lg bg-gray-900/40 text-gray-400 border border-gray-800 text-left transition-all font-semibold hover:bg-gray-800 hover:text-white";
+            });
+
+            // Set current clicked button active styling
+            if (btnElement) {
+                if (tabId === 'reveal') {
+                    btnElement.className = "tab-btn w-full flex items-center justify-between p-3 rounded-lg bg-amber-950/30 text-amber-400 border border-amber-500/40 text-left transition-all font-semibold hover:border-amber-400 relative overflow-hidden";
+                } else if (tabId === 'overview') {
+                    btnElement.className = "tab-btn w-full flex items-center justify-between p-3 rounded-lg bg-red-950/30 text-red-400 border border-red-500/40 text-left transition-all font-semibold hover:border-red-400";
+                } else {
+                    btnElement.className = "tab-btn w-full flex items-center justify-between p-3 rounded-lg bg-red-950/20 text-red-400 border border-red-950/80 text-left transition-all font-semibold";
+                }
+            }
+
+            // Special start of radar draw when opening radar
+            if (tabId === 'radar') {
+                startRadarAnimation();
+            }
+        }
+
+        // TACTICAL AUDIO MUTE SWITCH
+        function toggleMute() {
+            isMuted = !isMuted;
+            const soundIcon = document.getElementById('soundIcon');
+            const soundText = document.getElementById('soundText');
+            
+            if (isMuted) {
+                soundText.innerText = "SYNTH AUDIO: OFF";
+                soundIcon.setAttribute('data-lucide', 'volume-x');
+                soundIcon.classList.add('text-gray-500');
+            } else {
+                soundText.innerText = "SYNTH AUDIO: ON";
+                soundIcon.setAttribute('data-lucide', 'volume-2');
+                soundIcon.classList.remove('text-gray-500');
+                playSynthSound(600, 'sine', 0.2);
+            }
+            lucide.createIcons();
+        }
+
+        // DRONE BLUEPRINT SPECIFICATIONS HOTSPOT DATA
+        const specDatabase = {
+            camera: {
+                title: "Optical Surveillance Lens",
+                desc: "High-resolution micro-lens housed inside the pupil casing. Capable of real-time face matching, spatial mapping, and streaming digital coordinate points back to central hub nodes.",
+                status: "ACTIVE STABLE",
+                band: "LTE / SURV-99"
+            },
+            processor: {
+                title: "Micro-Core Processor & Reactor",
+                desc: "Miniaturized CPU situated inside the chest chamber coordinates wing sync, telemetry stabilizers, and thermal cooling routes to replicate real bird body warmth.",
+                status: "OPTIMIZED",
+                band: "9.8 GHz PETA-DOP"
+            },
+            audio: {
+                title: "Acoustic Audio Transmitter",
+                desc: "Throat cavity contains dynamic frequency microphones capable of isolated sound capture up to 80 meters. Emits synthetic bird audio calls to ensure acoustic coverage integrity.",
+                status: "CALIBRATED",
+                band: "UHF INTERCEPT"
+            },
+            induction: {
+                title: "Power Line Induction Pads",
+                desc: "Specially calibrated metallic landing pads on the claws. Automatically triggers 50Hz electrical siphoning when drone sits on high voltage power lines for wireless charging.",
+                status: "CHARGING (94%)",
+                band: "GRID RECHARGE"
+            }
+        };
+
+        function loadSpec(key) {
+            const data = specDatabase[key];
+            if (!data) return;
+
+            // Synthesis audio sound for diagnostics
+            playSynthSound(880, 'square', 0.2, 0.08);
+
+            document.getElementById('specTitle').innerText = data.title;
+            document.getElementById('specDesc').innerText = data.desc;
+            document.getElementById('specStatus').innerText = data.status;
+            
+            const statusLabel = document.getElementById('specStatus');
+            if (data.status.includes('ACTIVE') || data.status.includes('CHARGING') || data.status.includes('OPTIMIZED')) {
+                statusLabel.className = "text-green-400 font-bold";
+            } else {
+                statusLabel.className = "text-yellow-400 font-bold";
+            }
+
+            document.getElementById('specBand').innerText = data.band;
+        }
+
+        // ACTIVE RADAR SWEEPER ENGINE
+        const canvas = document.getElementById('radarCanvas');
+        const ctx = canvas.getContext('2d');
+        let sweepAngle = 0;
+        let radarInterval = null;
+        const targets = [
+            { x: 120, y: 140, id: "DRONE_A8", status: "Tracking Target 3", alt: "120ft", lat: "2.4ms", freq: "432MHz" },
+            { x: 240, y: 100, id: "SPARROW_v2", status: "Idle On Wire", alt: "25ft", lat: "1.1ms", freq: "915MHz" },
+            { x: 180, y: 220, id: "HAWK_X9", status: "High Altitude Glide", alt: "1400ft", lat: "5.8ms", freq: "1240MHz" }
+        ];
+
+        function startRadarAnimation() {
+            if (radarInterval) clearInterval(radarInterval);
+            radarInterval = setInterval(() => {
+                drawRadar();
+            }, 30);
+        }
+
+        function drawRadar() {
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+            const radius = canvas.width / 2 - 10;
+
+            // Clear with slight transparency to leave tails
+            ctx.fillStyle = 'rgba(3, 7, 18, 0.2)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Draw concentric tracking circles
+            ctx.strokeStyle = 'rgba(239, 68, 68, 0.15)';
+            ctx.lineWidth = 1;
+            for (let r = 40; r <= radius; r += 40) {
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+
+            // Draw Crosshairs
+            ctx.beginPath();
+            ctx.moveTo(10, cy);
+            ctx.lineTo(canvas.width - 10, cy);
+            ctx.moveTo(cx, 10);
+            ctx.lineTo(cx, canvas.height - 10);
+            ctx.stroke();
+
+            // Draw sweeping line
+            ctx.strokeStyle = 'rgba(239, 68, 68, 0.4)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            const scanX = cx + radius * Math.cos(sweepAngle);
+            const scanY = cy + radius * Math.sin(sweepAngle);
+            ctx.lineTo(scanX, scanY);
+            ctx.stroke();
+
+            // Update scan sweep sweepAngle
+            sweepAngle += 0.04;
+
+            // Draw simulated surveillance targets
+            targets.forEach(t => {
+                ctx.beginPath();
+                ctx.arc(t.x, t.y, 4, 0, Math.PI * 2);
+                ctx.fillStyle = '#ef4444';
+                ctx.shadowColor = '#ef4444';
+                ctx.shadowBlur = 8;
+                ctx.fill();
+                ctx.shadowBlur = 0; // reset shadow
+                
+                // Print small ID label next to target
+                ctx.font = '8px monospace';
+                ctx.fillStyle = 'rgba(243, 244, 246, 0.7)';
+                ctx.fillText(t.id, t.x + 8, t.y + 3);
+            });
+        }
+
+        // INTERACTIVE COORDINATE PING
+        function pingSector() {
+            playSynthSound(520, 'sine', 0.5, 0.2);
+            document.getElementById('sweepStatusText').innerText = "SWEEP STATE: RE-PINGING...";
+            
+            // Pick a random target to display to user
+            const randomTarget = targets[Math.floor(Math.random() * targets.length)];
+            
+            setTimeout(() => {
+                document.getElementById('sweepStatusText').innerText = "SWEEP STATE: ACTIVE";
+                
+                // Show tracking stream card
+                document.getElementById('radarTargetInfo').innerHTML = `
+                    <div class="space-y-1">
+                        <p class="text-xs text-red-500 font-bold font-mono">📡 NODE ACTIVATED: ${randomTarget.id}</p>
+                        <p class="text-[11px] text-gray-300 font-mono">STATUS: ${randomTarget.status}</p>
+                        <p class="text-[11px] text-gray-400">Position matched with local cellular network towers. Tracking continuous stream.</p>
+                    </div>
+                `;
+                document.getElementById('radarAlt').innerText = randomTarget.alt;
+                document.getElementById('radarLat').innerText = randomTarget.lat;
+                document.getElementById('radarFreq').innerText = randomTarget.freq;
+            }, 600);
+        }
+
+        // Handle canvas clicks to get closer target diagnostics
+        canvas.addEventListener('click', (event) => {
+            const rect = canvas.getBoundingClientRect();
+            const clickX = event.clientX - rect.left;
+            const clickY = event.clientY - rect.top;
+
+            // Scale to coordinate canvas space
+            const canvasX = (clickX / rect.width) * canvas.width;
+            const canvasY = (clickY / rect.height) * canvas.height;
+
+            // Check if user clicked near any target node
+            targets.forEach(t => {
+                const distance = Math.sqrt((canvasX - t.x) ** 2 + (canvasY - t.y) ** 2);
+                if (distance < 12) {
+                    playSynthSound(750, 'triangle', 0.25, 0.15);
+                    document.getElementById('radarTargetInfo').innerHTML = `
+                        <div class="space-y-1">
+                            <p class="text-xs text-red-500 font-bold font-mono">📡 NODE SECURED: ${t.id}</p>
+                            <p class="text-[11px] text-gray-300 font-mono">STATUS: ${t.status}</p>
+                            <p class="text-[11px] text-gray-400">Target locked via radar intercept telemetry grid vectors.</p>
+                        </div>
+                    `;
+                    document.getElementById('radarAlt').innerText = t.alt;
+                    document.getElementById('radarLat').innerText = t.lat;
+                    document.getElementById('radarFreq').innerText = t.freq;
+                }
+            });
+        });
+
+        // DECRYPTION CORE PROTOCOL OVERRIDE
+        function triggerDecryptionSequence() {
+            // Big dramatic breakdown sounds
+            playSynthSound(100, 'square', 0.8, 0.3);
+            playSynthSound(220, 'sawtooth', 0.5, 0.2);
+
+            const gate = document.getElementById('securityGate');
+            
+            // Create a dramatic flashing glitch screen overlay
+            const glitchDiv = document.createElement('div');
+            glitchDiv.className = "fixed inset-0 bg-red-600/30 backdrop-blur-md z-50 flex flex-col justify-center items-center text-center text-white font-mono";
+            glitchDiv.innerHTML = `
+                <div class="p-8 bg-black/95 rounded-2xl border-4 border-red-500 neon-border-red max-w-lg space-y-4">
+                    <h1 class="text-3xl font-extrabold text-red-500 animate-pulse">!!! ALERT OVERRIDE !!!</h1>
+                    <p class="text-xs text-red-400 uppercase tracking-widest font-bold">SYSTEM BYPASS LOGGED BY SECURITY SHELL</p>
+                    <div class="p-3 bg-red-950/40 text-red-400 rounded text-xs text-left overflow-hidden max-h-32 text-[10px]">
+                        CORE REBOOT SYSTEM OVERRIDE CHIP VERIFIED...<br/>
+                        REMOVING CRYPTO ARCHIVES SHELL...<br/>
+                        BREAKING SATIRICAL BARRIER ENCRYPTION...<br/>
+                        NARRATIVE DISCLOSURE DECRYPTING...
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(glitchDiv);
+
+            // Simulated dramatic countdown sequence to reveal
+            setTimeout(() => {
+                // Final dramatic uplifting retro synth swell sound
+                playSynthSound(330, 'sine', 1.0, 0.2);
+                playSynthSound(440, 'triangle', 1.2, 0.15);
+                
+                // Remove glitch effect
+                glitchDiv.remove();
+
+                // Toggle visibility of layout elements
+                gate.classList.add('hidden');
+                document.getElementById('trueReveal').classList.remove('hidden');
+                
+                // Set lock icon to unlocked on step sidebar
+                const lockIcon = document.getElementById('revealLockIcon');
+                lockIcon.setAttribute('data-lucide', 'unlock');
+                lockIcon.className = "w-4 h-4 text-emerald-400";
+                lucide.createIcons();
+            }, 2500);
+        }
+
+        // RESET SYSTEM BRIEFING BUTTON
+        function resetBriefing() {
+            playSynthSound(440, 'sine', 0.1);
+            document.getElementById('trueReveal').classList.add('hidden');
+            document.getElementById('securityGate').classList.remove('hidden');
+            
+            const lockIcon = document.getElementById('revealLockIcon');
+            lockIcon.setAttribute('data-lucide', 'lock');
+            lockIcon.className = "w-4 h-4 text-amber-500";
+            
+            switchTab('overview', document.querySelector('.tab-btn'));
+            lucide.createIcons();
+        }
+
+        // Page Start Load Sequence sound click
+        window.onload = function() {
+            // Ready trigger Sound
+            playSynthSound(587.33, 'sine', 0.4, 0.1); // High D note welcoming click
+        };
+    </script>
+
+</body>
+</html>
